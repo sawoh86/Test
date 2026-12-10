@@ -7,7 +7,20 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib import cm
+from matplotlib import font_manager
 from mpl_toolkits.mplot3d import Axes3D
+
+
+def _setup_korean_font():
+    available = {f.name for f in font_manager.fontManager.ttflist}
+    for name in ['Malgun Gothic', 'AppleGothic', 'NanumGothic', 'Noto Sans CJK KR']:
+        if name in available:
+            plt.rcParams['font.family'] = name
+            break
+    plt.rcParams['axes.unicode_minus'] = False
+
+
+_setup_korean_font()
 
 
 class DipoleAntenna:
@@ -117,9 +130,11 @@ class DipoleAntenna:
         ax = fig.add_subplot(111, projection='3d')
         
         # 표면 플롯
-        surf = ax.plot_surface(X, Y, Z, cmap=cm.jet, 
-                              linewidth=0, antialiased=True, 
-                              alpha=0.8)
+        ax.plot_surface(X, Y, Z, facecolors=cm.jet(E_normalized),
+                        linewidth=0, antialiased=True,
+                        alpha=0.8, shade=False)
+        surf = cm.ScalarMappable(cmap=cm.jet, norm=plt.Normalize(0, 1))
+        ax.set_box_aspect((np.ptp(X), np.ptp(Y), np.ptp(Z)))
         
         ax.set_xlabel('X', fontsize=10)
         ax.set_ylabel('Y', fontsize=10)
